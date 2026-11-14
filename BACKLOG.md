@@ -18,14 +18,13 @@
 
 ## In progress
 
-- MLIN-1: Implement the basic neural network operator layer
-- MLIN-2: Implement convolution and run your first complete CNN
-
-## Planned
-
+- MLIN-3: Decoder Operations
 - COMM-3: find datasheet from stm32 mcus and go through it and add links/docs to the repo
 - COMM-4: find datasheet from Sipeed tang nano and go through it and add links/docs to the repo
 - COMM-5: find datasheet from QMTECH Zynq-7000 and go through it and add links/docs to the repo
+
+## Planned
+
 - COMM-6: set up stm32 tools
 - COMM-7: set up esp32 tools
 
@@ -46,13 +45,8 @@
 - PRPR-2: Multidimensional threads: Image blur 
 - PRPR-3: Matrix multiplication and memory hierarchy
 
-- MLIN-3: Build the correctness + benchmarking infrastructure
-- MLIN-4: Optimize GEMM and understand CPU performance
-- MLIN-5: Build a Tiny Inference Runtime
-- MLIN-6: Implement Your First CUDA Operators
-- MLIN-7: Optimize CUDA GEMM
-- MLIN-8: Implement Basic Quantization
-- MLIN-9: Compare Against Production Inference Runtimes
+- MLIN-4: Complete μPyD-Net Inference
+- MLIN-5: MCU Deployment and Benchmarking
 
 ## Done
 
@@ -93,6 +87,8 @@
 
 <details>
 - MLIN-0: Build a minimal tensor library
+- MLIN-1: Tensor Views and Static Memory
+- MLIN-2: Conv2D and Activation Functions
 </details>
 
 ### Parallel programing

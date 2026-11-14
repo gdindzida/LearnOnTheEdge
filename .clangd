@@ -4,6 +4,13 @@ CompileFlags:
   CompilationDatabase: common/tools/cmake/templates/basic/build/linux-x64/
 
 ---
+# Native x86-64 neural-network layer library build.
+If:
+  PathMatch: lanes/ml_inference/nn_lib/.*
+CompileFlags:
+  CompilationDatabase: lanes/ml_inference/nn_lib/build/linux-x64/
+
+---
 # Native x86-64 tensor library build.
 If:
   PathMatch: lanes/ml_inference/tensor_lib/.*
