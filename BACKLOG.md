@@ -22,6 +22,7 @@
 - COMM-3: find datasheet from stm32 mcus and go through it and add links/docs to the repo
 - COMM-4: find datasheet from Sipeed tang nano and go through it and add links/docs to the repo
 - COMM-5: find datasheet from QMTECH Zynq-7000 and go through it and add links/docs to the repo
+- EMBD-5: implement esp8266 communication module for dakefpv drone
 
 ## Planned
 

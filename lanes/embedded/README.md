@@ -4,6 +4,7 @@
 
 - [Home](../../README.md)
 - [Parent: Learning lanes](../README.md)
+- [ESP8266 communication module](esp8266_communication_module/README.md)
 
 ## EMBD-0: What happens after reset?
 

@@ -1,0 +1,101 @@
+NodeMCU v3
+NodeMCU is a popular open-source Lua based firmware and development board targeted at the ESP8266. "v3" (Lolin) is a larger version of the v2 (Amica) board. Like every ESP8266 board it starts its program only if D8 (GPIO15) is low and D3 (GPIO0) and D4 (GPIO2) are high at reset; the open NodeMCU DEVKIT 1.0 design holds them there with 12 kΩ resistors.
+
+Boot strapping pins
+NodeMCU v3 — reference table 1
+Pin	GPIO	Needed at reset	DEVKIT 1.0 circuit	If wrong
+D3	GPIO0	High (low = flash mode)	Pull-up, FLASH button	Waits for a firmware upload
+D4	GPIO2	High	Pull-up	Does not start from flash
+D8	GPIO15	Low	Pull-down	SDIO boot, firmware never runs
+EN, RST	−	High	Pull-ups, RST button	Chip off or held in reset
+Pinout
+Note: NodeMCU uses "D" numbering which differs from raw GPIO numbers.
+
+     ┌─────────────────────────┐
+ A0  │ A0                   D0 │ GPIO16
+  G  │ G                    D1 │ GPIO5 (SCL)
+ VV  │ VU                   D2 │ GPIO4 (SDA)
+ S3  │ S3                   D3 │ GPIO0 (Flash)
+ S2  │ S2                   D4 │ GPIO2 (TX1)
+ S1  │ S1                   3V │ 3.3V
+ SC  │ SC                   G  │ GND
+ S0  │ S0                   D5 │ GPIO14 (SCK)
+ SK  │ SK                   D6 │ GPIO12 (MISO)
+  G  │ G                    D7 │ GPIO13 (MOSI)
+ 3V  │ 3V                   D8 │ GPIO15 (SS)
+ EN  │ EN                   RX │ GPIO3 (RX0)
+RST  │ RST                  TX │ GPIO1 (TX0)
+  G  │ G                    G  │ GND
+VIN  │ VIN                  3V │ 3.3V
+     └─────[ USB ]─────────────┘
+Why a pin pulled the wrong way stops the board
+The ESP8266 latches GPIO15, GPIO0 and GPIO2 as a 3-bit code when reset ends. Only two codes are useful: GPIO15 low, GPIO0 high and GPIO2 high runs the program in flash; the same with GPIO0 low starts the ROM's UART download mode for esptool. GPIO15 high selects SDIO boot1, which these boards do not use. The NodeMCU schematic puts it plainly: GPIO15 must stay low and GPIO2 high on every boot, reset and wake-up.
+
+The ROM reports the code on TX at 74880 baud (a 26 MHz crystal) as boot mode:(x,y): x = 3 is a normal start, x = 1 is download mode, and x from 4 to 7 means D8 was high.
+
+How strong is a pull? A pin reads low below 0.25 × 3.3 V = 0.83 V and high above 0.75 × 3.3 V = 2.48 V. Against the 12 kΩ pull-down on D8, an external pull-up must therefore be at least 3 × 12 kΩ = 36 kΩ. Likewise, a load to ground on D3 or D4 must be at least 36 kΩ. A 10 kΩ pull-up on an SPI module's chip-select line, wired to D8, puts it at 1.8 V: undefined, and the board may not start.
+
+Flash pins S0 to S3, SC and SK
+The six pins on the left edge marked S0–S3, SC and SK carry the SPI bus between the ESP8266 and the flash chip that holds the firmware:
+
+NodeMCU v3 — reference table 2
+Label	Chip pin	GPIO	Flash signal
+SK	SDIO_CLK	GPIO6	SPI clock
+S0	SDIO_DATA_0	GPIO7	MISO
+S1	SDIO_DATA_1	GPIO8	MOSI
+S2	SDIO_DATA_2	GPIO9	HOLD
+S3	SDIO_DATA_3	GPIO10	WP
+SC	SDIO_CMD	GPIO11	Chip select
+Flash in quad mode uses all six lines and in dual mode four, so SK, S0, S1 and SC are always busy: leave them unconnected. GPIO9 (S2) and GPIO10 (S3) are free only when the flash runs in a dual mode such as DIO, which the NodeMCU DEVKIT README asks for; NodeMCU's firmware and the DEVKIT 1.0 schematic name them D11 and D12.
+
+Which GPIO pins are safe to use
+No boot duty: D1 (GPIO5), D2 (GPIO4), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13).
+D3, D4, D8: usable once the program runs, as long as nothing connected overrides the boot level. The ESP-12E's own LED usually sits on GPIO2, and the boot ROM sends UART1 TX on it while flashing.
+D0 (GPIO16): read and write only, with no interrupt, PWM, I²C or one-wire support. On DEVKIT 1.0 it also drives the blue board LED through 470 Ω.
+RX, TX (GPIO3, GPIO1): UART0 to the USB-serial chip, used for flashing and the boot log.
+Analog input A0
+The ESP8266 ADC pin (TOUT) takes 0 to 1.0 V. DEVKIT 1.0 places a 220 kΩ and 100 kΩ divider (1 %) in front of it, so A0 reads 0 to 3.2 V: 3.2 V × 100 / 320 = 1.0 V. The v3 has no published schematic, so check a board before trusting A0 above 1 V: with it unpowered, a few hundred kilohms from A0 to GND (220 + 100 = 320 kΩ) points to the divider, while a direct path to the chip pin does not.
+
+Power pins
+3.3 V logic, not 5 V tolerant: inputs may not exceed 3.6 V, and Espressif calls for a level shifter toward 5 V parts.
+Drive: 12 mA maximum per pin.
+VIN: on DEVKIT 1.0 it feeds an NCP1117 3.3 V regulator, specified for 800 mA with a 1.2 V dropout2, so VIN needs about 4.5 V or more. USB power reaches the same rail through a Schottky diode.
+Load: the radio peaks at about 170 mA when sending 802.11b at +17 dBm; Espressif asks for a 500 mA supply.
+Auto-program circuit
+DEVKIT 1.0 drives RST and GPIO0 from the CP2102's RTS and DTR lines through two S8050 transistors. RTS alone resets the chip, DTR alone pulls GPIO0 low, and both together change nothing, so esptool can enter download mode without buttons. If that fails, hold FLASH (GPIO0) while pressing RST.
+
+Differences v2 vs v3
+v2 (Amica): Narrower (fits breadboard with 1 row free). CP2102 USB.
+v3 (Lolin): Wider (uses full breadboard width). CH340 USB.
+The NodeMCU team publishes only the DEVKIT 1.0 design, which the CP2102 version follows3. The D-to-GPIO mapping is the same on both; the two pins below A0 differ (G and VU on the v3, an ADC line and a reserved pin on DEVKIT 1.0).
+
+Specs
+Chip: ESP8266 (ESP-12E).
+Logic: 3.3V.
+Flash: 4 MB (32 Mbit) on the ESP-12E module.
+CPU clock: 80 or 160 MHz.
+USB-serial: CP2102 (v2, DEVKIT 1.0) or CH340 (v3).
+See also
+ESP-01
+Wemos D1 Mini
+ESP32 DevKitC
+UART
+Pull-up and pull-down resistors
+Level shifting 3.3 V and 5 V
+Voltage divider
+USB-to-serial adapters
+Sources
+NodeMCU team, NodeMCU DEVKIT V1.0, schematic and README, 2015 (MIT licence): 12 kΩ strapping resistors and boot note, CP2102 and S8050 auto-program circuit, NCP1117 regulator, 220/100 kΩ divider, LED on GPIO16, 4 MB flash, DIO flash mode.
+NodeMCU documentation, GPIO module: D0–D12 to GPIO index, D0 limits.
+Espressif, ESP8266EX Datasheet, v7.1, 2025: Table 2-1 and note (p. 4–6), §4.6 note (p. 16), §4.9 (p. 17), Tables 5-1 and 5-3 (p. 19–20).
+Espressif, ESP8266 Technical Reference, v1.7, 2020, §2.1 (p. 5): flash pins in quad and dual mode.
+Espressif, ESP8266 Hardware Design Guidelines, v2.8, 2024, Table 1-2 note (p. 5), §1.4.1 (p. 7), §1.4.7 (p. 10–11): strapping pins, 500 mA supply, 5 V level shifting.
+Espressif, esptool: Boot Mode Selection (ESP8266): boot levels, GPIO2 as UART TX, 74880 baud log, RTS and DTR auto-reset.
+ESP8266 Arduino core documentation, Boards (open-source project): NodeMCU 1.0 board notes, SDIO mode, boot mode number.
+Contributors
+Claude Opus 5.5 (draft, 2026-12-07)
+The SDIO name is from the ESP8266 Arduino core documentation. Espressif's design guidelines (§1.4.7) say only that GPIO15 must be low at power-on and that a high level puts the chip in the wrong boot mode.↩
+
+NodeMCU DEVKIT V1.0 schematic, POWER sheet note. One source only.↩
+
+No maker publishes a schematic for the Lolin v3, so its CH340 and width rest on the board itself; check the USB chip's marking before installing a driver.

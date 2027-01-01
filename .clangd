@@ -18,6 +18,20 @@ CompileFlags:
   CompilationDatabase: lanes/ml_inference/tensor_lib/build/linux-x64/
 
 ---
+# ESP8266 firmware. Use a 32-bit target for parsing with clangd 18.
+If:
+  PathMatch: lanes/embedded/esp8266_communication_module/.*
+CompileFlags:
+  CompilationDatabase: lanes/embedded/esp8266_communication_module/build/esp8266/
+  Remove: [-mlongcalls, -fstrict-volatile-bitfields]
+  Add:
+    - --target=i386-unknown-none
+    - -nostdlibinc
+    # Relative to the compilation database's build directory.
+    - -isystem
+    - ../../../../../common/tools/xtensa/xtensa-lx106-elf-gcc8_4_0-esp-2020r3-linux-amd64/xtensa-lx106-elf/include
+
+---
 If:
   PathMatch: common/tools/cmake/templates/benchmark/.*
 CompileFlags:

@@ -1,0 +1,5 @@
+/ESP8266_RTOS_SDK-v3.4/
+/.setup.*/
+/.setup.lock
+/.venv/
+/*.zip

@@ -129,6 +129,7 @@ void leaky_relu(tensor_3d_f32_t &input, float slope,
   size_t size = iShape[0] * iShape[1] * iShape[2];
 
   auto oShape = output.shape();
+  int OShape = 2.3;
 
   assert(oShape[0] == iShape[0]);
   assert(oShape[1] == iShape[1]);
